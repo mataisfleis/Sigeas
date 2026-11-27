@@ -1,16 +1,11 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Main.java to edit this template
- */
 package sigeas;
 
 import java.util.ArrayList;
 import java.util.Scanner;
 
-/**
- *
- * @author Darkode
- */
+
+
+
 public class Sigeas {
     // ALUMNOS
     static ArrayList<Integer> boletas = new ArrayList<>();   
@@ -117,7 +112,7 @@ public class Sigeas {
             
             switch(opcionMenuAdministrador){
                 case "a":{
-                    // TODO: Consultar lista de profesores
+                    VerProfesores();
                     break;
                 }
                 case "b":{
@@ -134,12 +129,25 @@ public class Sigeas {
                 }
                 case "e": break; // Salir
                 default: {
-                    System.out.println("Opcion desconocida");
+                    System.out.println("Opcion invalida");
                 }
             }
         }while(!opcionMenuAdministrador.equals("e"));
         
     }
+    
+    //Funciones como administrador
+    //Funcion de VerProfesores
+    static void VerProfesores(){
+        System.out.println("Esta es la lista de los profesores:");
+        for (int i =0; i < profesores.size(); i++){
+            System.out.println(profesores.get(i));
+        }
+    }    
+    
+    
+    
+    
     static void menuProfesores(Scanner escaner){
         String opcionMenuProfesores;
         do {
@@ -155,14 +163,10 @@ public class Sigeas {
             
             switch(opcionMenuProfesores){
                 case "a": {
-                    // TODO: Consultar lista de alumnos
-                    //Temporal: 
-                        System.out.println("ALUMNOS");
-                        for(int i = 0; i < boletas.size(); i++){
-                            System.out.println("Boleta: " + boletas.get(i) + "; Nombre: " + nombres.get(i) + " " + apellidosPaterno.get(i) + " " + apellidosMaterno.get(i) + "; Grupo: " + grupos.get(i));
+                    VerAlumnos(); 
                         }
                     break;
-                }
+                
                 case "b": {
                     menuCrearAlumno(escaner);
                     break;
@@ -259,6 +263,20 @@ public class Sigeas {
         }while(!(opcionCrearAlumno.equals("a") || opcionCrearAlumno.equals("c"))); // Si se desea salir
     }
     
+    //Funcion VER ALUMNOS
+    static void VerAlumnos(){
+                            System.out.println("Esta es la lista de los alumnos: ");
+                            
+                for(int i = 0; i < boletas.size(); i++){
+                    
+                            System.out.println("Boleta: " + boletas.get(i)); 
+                            System.out.println("Nombre: " + nombres.get(i));  
+                            System.out.println("Apellido Paterno: "+ apellidosPaterno.get(i));
+                            System.out.println("Apellido Materno: "+ apellidosMaterno.get(i));
+                            System.out.println("; Grupo: " + grupos.get(i));
+        }   
+    }
+    
     // MENU CREAR PROFESORES
     static void menuCrearProfesor(Scanner escaner){
         String profesor, contrasena, opcionCrearProfesor;
@@ -303,9 +321,7 @@ public class Sigeas {
     
     // Valida si la boleta es valida, retorna un int de la boleta si es valida, y -1 si es invalida
     static int validarBoleta(String boleta){
-        String regexBoleta = "[0-9]{10}";
         int boletaAlumno;
-        if(!boleta.matches(regexBoleta)) return -1;
         try {
            boletaAlumno = Integer.parseInt(boleta);
         }catch(NumberFormatException e){
