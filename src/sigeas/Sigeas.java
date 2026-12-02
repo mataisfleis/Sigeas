@@ -8,28 +8,35 @@ import java.util.Scanner;
 
 public class Sigeas {
     // ALUMNOS
-    static ArrayList<Integer> boletas = new ArrayList<>();   
-    static ArrayList<String> nombres = new ArrayList<>();   
-    static ArrayList<String> apellidosPaterno = new ArrayList<>();   
-    static ArrayList<String> apellidosMaterno = new ArrayList<>();   
-    static ArrayList<String> grupos = new ArrayList<>();   
+    static ArrayList<ArrayList<Integer>> boletas = new ArrayList<>();   
+    static ArrayList<ArrayList<String>> nombres = new ArrayList<>();   
+    static ArrayList<ArrayList<String>> apellidosPaterno = new ArrayList<>();   
+    static ArrayList<ArrayList<String>> apellidosMaterno = new ArrayList<>();   
+    static ArrayList<ArrayList<String>> grupos = new ArrayList<>();   
     // PROFESORES
     static ArrayList<String> profesores = new ArrayList<>();
     static ArrayList<String> contrasenas = new ArrayList<>();
     // ADMINISTRADOR
     static final String CONTRASENA_ADMINISTRADOR = "MeiMei2077";
             
-    static void crearAlumno(int boleta, String nombre, String apellidoPaterno, String apellidoMaterno, String grupo){
-        boletas.add(boleta);
-        nombres.add(nombre);
-        apellidosPaterno.add(apellidoPaterno);
-        apellidosMaterno.add(apellidoMaterno);
-        grupos.add(grupo);
+    static void crearAlumno(int boleta, String nombre, String apellidoPaterno, String apellidoMaterno, String grupo, int indiceProfesor){
+        boletas.get(indiceProfesor).add(boleta);
+        nombres.get(indiceProfesor).add(nombre);
+        apellidosPaterno.get(indiceProfesor).add(apellidoPaterno);
+        apellidosMaterno.get(indiceProfesor).add(apellidoMaterno);
+        grupos.get(indiceProfesor).add(grupo);
+
     }
     
     static void crearProfesor(String usuario, String contrasena){
         profesores.add(usuario);
         contrasenas.add(contrasena);
+        
+        boletas.add(new ArrayList<Integer>());
+        nombres.add(new ArrayList<String>());
+        apellidosPaterno.add(new ArrayList<String>());
+        apellidosMaterno.add(new ArrayList<String>());
+        grupos.add(new ArrayList<String>());
     }
 
     /**
@@ -55,19 +62,18 @@ public class Sigeas {
             
             switch(opcionMenuInicioDeSesion){
                 case "a": {
-                    boolean esFormatoUsuarioValido;
+                    int indiceProfesor;
                     
                     System.out.print("Usuario > ");
                     usuario = escaner.nextLine();
                     System.out.print("Contraseña > ");
                     contrasena = escaner.nextLine();
+                    indiceProfesor = iniciarSesion(usuario, contrasena);
                     
-                    esFormatoUsuarioValido = esUsuarioValido(usuario, contrasena);
-                    
-                    if(esFormatoUsuarioValido){ // Si si existe el usuario y su contraseña coincide con la contraseña dada
+                    if(indiceProfesor != -1){ // Si si existe el usuario y su contraseña coincide con la contraseña dada
                         System.out.print("\033[H\033[2J");  // Limpiar consola
                         System.out.println("Acceso permitido"); 
-                        menuProfesores(escaner); // Menu profesores
+                        menuProfesores(escaner, indiceProfesor); // Menu profesores
                     }else{
                         System.out.println("Usuario y/o contraseña incorrectos");
                     }
@@ -112,7 +118,7 @@ public class Sigeas {
             
             switch(opcionMenuAdministrador){
                 case "a":{
-                    VerProfesores();
+                    menuVerProfesores();
                     break;
                 }
                 case "b":{
@@ -138,17 +144,14 @@ public class Sigeas {
     
     //Funciones como administrador
     //Funcion de VerProfesores
-    static void VerProfesores(){
+    static void menuVerProfesores(){
         System.out.println("Esta es la lista de los profesores:");
         for (int i =0; i < profesores.size(); i++){
             System.out.println(profesores.get(i));
         }
-    }    
+    }
     
-    
-    
-    
-    static void menuProfesores(Scanner escaner){
+    static void menuProfesores(Scanner escaner, int indiceProfesor){
         String opcionMenuProfesores;
         do {
             System.out.println("MENU PROFESORES");
@@ -163,12 +166,11 @@ public class Sigeas {
             
             switch(opcionMenuProfesores){
                 case "a": {
-                    VerAlumnos(); 
-                        }
+                    VerAlumnos(indiceProfesor);
                     break;
-                
+                }
                 case "b": {
-                    menuCrearAlumno(escaner);
+                    menuCrearAlumno(escaner, indiceProfesor);
                     break;
                 }
                 case "c": {
@@ -192,7 +194,7 @@ public class Sigeas {
     }
     
     // MENU CREAR ALUMNOS
-    static void menuCrearAlumno(Scanner escaner){
+    static void menuCrearAlumno(Scanner escaner, int indiceProfesor){
         int boletaAlumno;
         String nombreAlumno, apellidoPaternoAlumno, apellidoMaternoAlumno, grupoAlumno, opcionCrearAlumno;
         do{
@@ -205,9 +207,11 @@ public class Sigeas {
                     System.out.println("ERROR: Boleta invalida");
                     esBoletaValida = false;
                 }
-                if(boletas.contains(boletaAlumno)){
-                    System.out.println("ERROR: Esa boleta ya esta registrada");
-                    esBoletaValida = false;
+                for(int i = 0; i < boletas.size(); i++){
+                    if(boletas.get(i).contains(boletaAlumno)){
+                        System.out.println("ERROR: Esa boleta ya esta registrada");
+                        esBoletaValida = false;
+                    }
                 }
             }while(!esBoletaValida);
             
@@ -257,23 +261,22 @@ public class Sigeas {
                 }
             }while(!("a".equals(opcionCrearAlumno) || "b".equals(opcionCrearAlumno) || "c".equals(opcionCrearAlumno) || "d".equals(opcionCrearAlumno)));
             if(opcionCrearAlumno.equals("a") || opcionCrearAlumno.equals("b")){ // Si se desea guardar los datos
-                crearAlumno(boletaAlumno, nombreAlumno, apellidoPaternoAlumno, apellidoMaternoAlumno, grupoAlumno); 
+                crearAlumno(boletaAlumno, nombreAlumno, apellidoPaternoAlumno, apellidoMaternoAlumno, grupoAlumno, indiceProfesor); 
             }
         
         }while(!(opcionCrearAlumno.equals("a") || opcionCrearAlumno.equals("c"))); // Si se desea salir
     }
     
     //Funcion VER ALUMNOS
-    static void VerAlumnos(){
-                            System.out.println("Esta es la lista de los alumnos: ");
+    static void VerAlumnos(int indiceProfesor){
+        System.out.println("Esta es la lista de los alumnos: ");
                             
-                for(int i = 0; i < boletas.size(); i++){
-                    
-                            System.out.println("Boleta: " + boletas.get(i)); 
-                            System.out.println("Nombre: " + nombres.get(i));  
-                            System.out.println("Apellido Paterno: "+ apellidosPaterno.get(i));
-                            System.out.println("Apellido Materno: "+ apellidosMaterno.get(i));
-                            System.out.println("; Grupo: " + grupos.get(i));
+        for(int i = 0; i < boletas.get(indiceProfesor).size(); i++){
+            System.out.println("Boleta: " + boletas.get(indiceProfesor).get(i)); 
+            System.out.println("Nombre: " + nombres.get(indiceProfesor).get(i));  
+            System.out.println("Apellido Paterno: "+ apellidosPaterno.get(indiceProfesor).get(i));
+            System.out.println("Apellido Materno: "+ apellidosMaterno.get(indiceProfesor).get(i));
+            System.out.println("Grupo: " + grupos.get(indiceProfesor).get(i));
         }   
     }
     
@@ -331,10 +334,11 @@ public class Sigeas {
         return boletaAlumno;
     }
     
-    // Valida el inicio de sesion de un profesor
-    static boolean esUsuarioValido(String usuario, String contrasena){
-        int indiceUsuario = profesores.indexOf(usuario); // Encontrar el indice en donde esta el usuario
-        return (indiceUsuario != -1 && contrasenas.get(indiceUsuario).equals(contrasena)); // Si si existe el usuario y su contraseña coincide con la contraseña dada
+    // Obtener el indice del profesor segun el inicio de sesion, retorna -1 si no se encuentra un usuario con esas caracteristicas
+    static int iniciarSesion(String usuario, String contrasena){
+       int indiceProfesor = profesores.indexOf(usuario);
+       if(indiceProfesor == -1 || !contrasenas.get(indiceProfesor).equals(contrasena)) return -1;
+       return indiceProfesor;
     }
     
     static boolean esNombreValido(String nombre){
