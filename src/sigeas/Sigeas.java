@@ -1,8 +1,11 @@
 package sigeas;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.Scanner;
-
+import java.io.FileWriter;
+import java.io.IOException;
+import java.time.LocalDate;
 
 
 
@@ -49,12 +52,7 @@ public class Sigeas {
         Scanner escaner = new Scanner(System.in);
         
         String opcionMenuInicioDeSesion, usuario, contrasena;
-        
-        // NOTE: Este usuario es de testeo, una vez implementada la logica de creacion de profesores hay que quitarlo
-        crearProfesor("pablo", "tacos_de_carnitas");
-        crearAlumno(2026090080, "Pablito", "Garcia", "Diaz", "3IM8", 0);
-        crearAlumno(2026090081, "Pablito2", "Garcia2", "Diaz2", "3IM9", 0);
-       
+
         
         // INICIO DE SESION
         do{
@@ -104,7 +102,7 @@ public class Sigeas {
                     break;
                 }
                 default:
-                    System.out.println("Opcion desconocida");
+                    mensajeError("Opcion desconocida");
             }
         }while(!opcionMenuInicioDeSesion.equals("c"));
     }
@@ -136,7 +134,7 @@ public class Sigeas {
                     break;
                 }
                 case "d": {
-                    // TODO: Eliminar profesor
+                    menuEliminarProfesor(escaner);
                     break;
                 }
                 case "e": break; // Salir
@@ -144,8 +142,8 @@ public class Sigeas {
                     mensajeError("Opcion invalida");
                     pausar(escaner);
                 }
-                limpiar();
             }
+            limpiar();
         }while(!opcionMenuAdministrador.equals("e"));
         
     }
@@ -167,6 +165,72 @@ public class Sigeas {
         }
         System.out.println("Total: " + profesores.size() + " profesores");
         pausar(escaner);
+    }
+    static void menuEliminarProfesor(Scanner escaner){
+        String confirmacion, otroProfesor="n";
+        int numeroProfesor, indiceProfesor;
+        
+        mostrarTitulo("Eliminar Profesor");
+        do{
+            if(profesores.isEmpty()){
+                mensajeError("No hay profesores registrados.");
+                pausar(escaner);
+                return;
+            }
+            indiceProfesor=-1;
+            do{
+                System.out.println("======================================================");
+                for(int i=0; i<profesores.size(); i++){
+                    System.out.println("No. de profesor: #"+(i+1));
+                    System.out.println("Usuario: "+profesores.get(i));
+                    System.out.println("Alumnos registrados en su clase: "+boletas.get(i).size());
+                    System.out.println("======================================================");
+                }
+                System.out.print("Ingrese el número del profesor que desea eliminar. Ej. 1 > ");
+                numeroProfesor=convertirAEntero(escaner.nextLine());
+                if(numeroProfesor>=1 && numeroProfesor<=profesores.size()){
+                    indiceProfesor=numeroProfesor-1;
+                }else{
+                    mensajeError("El profesor no existe, intenta de nuevo");
+                }
+            }while(indiceProfesor==-1);
+            System.out.println("Profesor seleccionado: ");
+            System.out.println("Usuario: "+profesores.get(indiceProfesor));
+            System.out.println("Alumnos registrados que tambien se eliminaran: "+boletas.get(indiceProfesor).size());
+            System.out.print("¿Está seguro de que desea eliminar este profesor? (S/N) > ");
+            do{
+                confirmacion=escaner.nextLine().toLowerCase();
+                if(!(confirmacion.equals("s") || confirmacion.equals("n"))){
+                    mensajeError("Esta opción no es válida, intentelo nuevamente");
+                }
+            }while(!(confirmacion.equals("s") || confirmacion.equals("n")));
+            if (confirmacion.equals("s")){
+                profesores.remove(indiceProfesor);
+                contrasenas.remove(indiceProfesor);
+                boletas.remove(indiceProfesor);
+                nombres.remove(indiceProfesor);
+                apellidosPaterno.remove(indiceProfesor);
+                apellidosMaterno.remove(indiceProfesor);
+                grupos.remove(indiceProfesor);
+                asistencia.remove(indiceProfesor);
+                
+                mensajeExito("Profesor eliminado exitosamente");
+            }else{
+                mensajeExito("Acción cancelada...");
+            }
+            if(!profesores.isEmpty()){
+                System.out.print("¿Desea eliminar otro profesor? (S/N) > ");
+                do{
+                    otroProfesor=escaner.nextLine().toLowerCase();
+                    if(!(otroProfesor.equals("s") || otroProfesor.equals("n"))){
+                        mensajeError("Esta opción no es válida, intente nuevamente");
+                    }
+                }while(!(otroProfesor.equals("s") || otroProfesor.equals("n")));
+            }else{
+                otroProfesor="n";
+                pausar(escaner);
+            }
+        }while(otroProfesor.equals("s"));
     }
     
     static void menuProfesores(Scanner escaner, int indiceProfesor){
@@ -193,7 +257,7 @@ public class Sigeas {
                     break;
                 }
                 case "c": {
-                    // TODO: Modificar datos de un alumno
+                    menuModificarAlumno(escaner, indiceProfesor);
                     break;
                 }
                 case "d": {
@@ -213,6 +277,145 @@ public class Sigeas {
             limpiar();
         }while(!opcionMenuProfesores.equals("f"));
     }
+    static void menuModificarAlumno(Scanner escaner , int indiceProfesor){
+        String entradaBoleta, nombreAlumno="", apellidoPaternoAlumno="", apellidoMaternoAlumno="", grupoAlumno="", opcionModificarAlumno="";
+        int boletaAlumno=0, indiceAlumno=-1;
+        
+        mostrarTitulo("MODIFICAR ALUMNO");
+        if(boletas.get(indiceProfesor).isEmpty()){
+            mensajeError("No hay alumnos registrados.");
+            pausar(escaner);
+            return;
+        }
+        
+        do{
+            if(!opcionModificarAlumno.equals("d")){
+                indiceAlumno=-1;
+                do{
+                    System.out.print("Boleta del alumno a modificar > ");
+                    int boletaBuscada = validarBoleta(escaner.nextLine());
+                    indiceAlumno=boletas.get(indiceProfesor).indexOf(boletaBuscada);
+                    if(indiceAlumno==-1){
+                        mensajeError("La boleta no existe en tu grupo, intentalo otra vez");
+                    }
+                }while(indiceAlumno==-1);
+                
+                System.out.println("Alumno encontrado: ");
+                System.out.println("\tBoleta: "+boletas.get(indiceProfesor).get(indiceAlumno));
+                System.out.println("\tNombre: "+nombres.get(indiceProfesor).get(indiceAlumno));
+                System.out.println("\tApellido Paterno: "+apellidosPaterno.get(indiceProfesor).get(indiceAlumno));
+                System.out.println("\tApellido Materno: "+apellidosMaterno.get(indiceProfesor).get(indiceAlumno));
+                System.out.println("\tGrupo: "+grupos.get(indiceProfesor).get(indiceAlumno));
+            }
+            boolean esDatoValido;
+            do{
+                esDatoValido=true;
+                System.out.println("Si quiere conservar el mismo dato, solo presione ENTER");
+                System.out.print("Nueva boleta > ");
+                entradaBoleta=escaner.nextLine().trim();
+                
+                if(entradaBoleta.equals("")){
+                    boletaAlumno=boletas.get(indiceProfesor).get(indiceAlumno);
+                }else{
+                    boletaAlumno=validarBoleta(entradaBoleta);
+                    if(boletaAlumno<1){
+                        mensajeError("Boleta Inválida");
+                        esDatoValido=false;
+                    }else{
+                        for(int i=0; i<boletas.size(); i++){
+                            if(boletas.get(i).contains(boletaAlumno) && boletaAlumno != boletas.get(indiceProfesor).get(indiceAlumno)){
+                                mensajeError("Esa boleta ya está registrada");
+                                esDatoValido=false;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }while(!esDatoValido);
+            
+            do{
+                esDatoValido=true;
+                System.out.println("Si quiere conservar el mismo dato, solo presione ENTER");
+                System.out.print("Nuevo nombre > ");
+                nombreAlumno=escaner.nextLine().trim();
+                
+                if(nombreAlumno.equals("")){
+                    nombreAlumno=nombres.get(indiceProfesor).get(indiceAlumno);
+                }else if(!esNombreValido(nombreAlumno)){
+                    mensajeError("Nombre Inválido");
+                    esDatoValido=false;
+                }
+            }while(!esDatoValido);
+            
+            do{
+                esDatoValido=true;
+                System.out.println("Si quiere conservar el mismo dato, solo presione ENTER");
+                System.out.print("Nuevo apellido paterno > ");
+                apellidoPaternoAlumno=escaner.nextLine().trim();
+                
+                if(apellidoPaternoAlumno.equals("")){
+                    apellidoPaternoAlumno=apellidosPaterno.get(indiceProfesor).get(indiceAlumno);
+                }else if(!esApellidoValido(apellidoPaternoAlumno)){
+                    mensajeError("Apellido Paterno inválido");
+                    esDatoValido=false;
+                }
+            }while(!esDatoValido);
+            
+            do{
+                esDatoValido=true;
+                System.out.println("Si quiere conservar el mismo dato, solo presione ENTER");
+                System.out.print("Nuevo apellido materno > ");
+                apellidoMaternoAlumno=escaner.nextLine().trim();
+                
+                if(apellidoMaternoAlumno.equals("")){
+                    apellidoMaternoAlumno=apellidosMaterno.get(indiceProfesor).get(indiceAlumno);
+                }else if(!esApellidoValido(apellidoMaternoAlumno)){
+                    mensajeError("Apellido Materno inválido");
+                    esDatoValido=false;
+                }
+            }while(!esDatoValido);
+            
+            do{
+                esDatoValido=true;
+                System.out.println("Si quiere conservar el mismo dato, solo presione ENTER");
+                System.out.print("Nuevo grupo > ");
+                grupoAlumno=escaner.nextLine().toUpperCase().trim();
+                
+                if(grupoAlumno.equals("")){
+                    grupoAlumno=grupos.get(indiceProfesor).get(indiceAlumno);
+                }else if(!esGrupoValido(grupoAlumno)){
+                    mensajeError("Grupo inválido");
+                    esDatoValido=false;
+                }
+            }while(!esDatoValido);
+            
+            System.out.println("Datos capturados, elija una accion: ");
+            System.out.println("a)Guardar datos y salir");
+            System.out.println("b)Guardar datos y modificar otro alumno");
+            System.out.println("c)Salir sin guardar datos");
+            System.out.println("d)Reingresar datos del alumno");
+            
+            do{
+                System.out.println("Elija una accion: ");
+                opcionModificarAlumno=escaner.nextLine().toLowerCase();
+                if(!("a".equals(opcionModificarAlumno) || "b".equals(opcionModificarAlumno) || "c".equals(opcionModificarAlumno) || "d".equals(opcionModificarAlumno))){
+                    mensajeError("Opción inválida. Elige a, b, c o d.");
+                }
+            }while(!("a".equals(opcionModificarAlumno) || "b".equals(opcionModificarAlumno) || "c".equals(opcionModificarAlumno) || "d".equals(opcionModificarAlumno)));
+            if(opcionModificarAlumno.equals("a") || opcionModificarAlumno.equals("b")){
+                boletas.get(indiceProfesor).set(indiceAlumno, boletaAlumno);
+                nombres.get(indiceProfesor).set(indiceAlumno, nombreAlumno);
+                apellidosPaterno.get(indiceProfesor).set(indiceAlumno, apellidoPaternoAlumno);
+                apellidosMaterno.get(indiceProfesor).set(indiceAlumno, apellidoMaternoAlumno);
+                grupos.get(indiceProfesor).set(indiceAlumno, grupoAlumno);
+                
+                mensajeExito("Datos del alumno actualizados exitosamente");
+            }else if(opcionModificarAlumno.equals("c")){
+                mensajeExito("Los datos ingresados no se guardaran");
+            }
+        }while(!(opcionModificarAlumno.equals("a") || opcionModificarAlumno.equals("c")));
+        pausar(escaner);
+    }
     
     // MENU CREAR ALUMNOS
     static void menuCrearAlumno(Scanner escaner, int indiceProfesor){
@@ -224,7 +427,7 @@ public class Sigeas {
             do { // Validamos que la boleta recibida sea un entero mayor a cero
                 esBoletaValida = true;
                 System.out.print("Boleta > ");
-                boletaAlumno = validarBoleta(escaner.nextLine()); // Llamamos a la funcion para validar boleta
+                boletaAlumno = validarBoleta(escaner.nextLine().trim()); // Llamamos a la funcion para validar boleta
                 if(boletaAlumno < 1){ // Si la boleta es invalida, lo notificamos
                     mensajeError("Boleta invalida");
                     esBoletaValida = false;
@@ -262,7 +465,7 @@ public class Sigeas {
             }while(!esApellidoValido(apellidoMaternoAlumno));
             do{
                 System.out.print("Grupo > ");
-                grupoAlumno = escaner.nextLine().trim();
+                grupoAlumno = escaner.nextLine().trim().toUpperCase();
                 if(!esGrupoValido(grupoAlumno)){
                     mensajeError("Grupo invalido");
                 }
@@ -283,9 +486,11 @@ public class Sigeas {
             }while(!("a".equals(opcionCrearAlumno) || "b".equals(opcionCrearAlumno) || "c".equals(opcionCrearAlumno) || "d".equals(opcionCrearAlumno)));
             if(opcionCrearAlumno.equals("a") || opcionCrearAlumno.equals("b")){ // Si se desea guardar los datos
                 crearAlumno(boletaAlumno, nombreAlumno, apellidoPaternoAlumno, apellidoMaternoAlumno, grupoAlumno, indiceProfesor); 
+                mensajeExito("Alumno guardado exitosamente");
             }
         
         }while(!(opcionCrearAlumno.equals("a") || opcionCrearAlumno.equals("c"))); // Si se desea salir
+        pausar(escaner);
     }
     
     //Funcion VER ALUMNOS
@@ -354,6 +559,7 @@ public class Sigeas {
                 apellidosPaterno.get(indiceProfesor).remove(indiceAlumno);
                 apellidosMaterno.get(indiceProfesor).remove(indiceAlumno);
                 grupos.get(indiceProfesor).remove(indiceAlumno);
+                asistencia.get(indiceProfesor).remove(indiceAlumno);
                 
                 mensajeExito("Alumno eliminado");
                 menuVerAlumnos(indiceProfesor, escaner); // Mostramos como quedo la lista
@@ -377,17 +583,10 @@ public class Sigeas {
         
         mostrarTitulo("PASE DE LISTA");
         if(boletas.get(indiceProfesor).isEmpty()){
-            System.out.println("No hay alumnos registrados.");
+            mensajeError("No hay alumnos registrados.");
+            pausar(escaner);
             return;
         }
-        
-        // Una posicion de asistencia por alumno, en el mismo orden que la lista del profesor
-        /*
-        for(int i = 0; i < boletas.get(indiceProfesor).size(); i++){
-            asistencia.add("");
-        }
-        asistencia
-        */
         System.out.print("¿Deseas iniciar el pase de lista? (S/N) > ");
         do{
             confirmacion = escaner.nextLine().toLowerCase();
@@ -399,14 +598,17 @@ public class Sigeas {
         if(confirmacion.equals("n")){
             return;
         }
-        
+        for(int i=0; i<boletas.get(indiceProfesor).size(); i++){
+            asistencia.get(indiceProfesor).set(i,"");
+        }
         System.out.println("Para finalizar el pase de asistencia presione 0");
         do{
             cerrarPase = "n";
             
             do{ // Cada alumno coloca su boleta hasta que se escriba 0
                 System.out.print("Coloque su boleta para contar su asistencia > ");
-                boletaIngresada = validarBoleta(escaner.nextLine());
+                String entrada = escaner.nextLine().trim();
+                boletaIngresada = entrada.equals("0") ? 0 : validarBoleta(entrada);
                 if(boletaIngresada != 0){
                     indiceAlumno = boletas.get(indiceProfesor).indexOf(boletaIngresada); // -1 si no existe
                     if(indiceAlumno == -1){
@@ -457,7 +659,7 @@ public class Sigeas {
             // Si cancelo, se equivoco 3 veces o dijo que no, se vuelve a pasar lista
         }while(!cerrarPase.equals("s"));
         
-        // Todo el que no quedo como presente se marca como ausente
+        // Todo el que no quedo como presente se marca comoa ausente
         for(int i = 0; i < boletas.get(indiceProfesor).size(); i++){
             if(!asistencia.get(indiceProfesor).get(i).equals("PRESENTE")){
                 asistencia.get(indiceProfesor).set(i, "AUSENTE");
@@ -474,14 +676,35 @@ public class Sigeas {
             System.out.println("Asistencia: " + asistencia.get(indiceProfesor).get(i));
             System.out.println("-------------------");
         }
-        // TODO: Generar reporte de asistencias
-        
-        for(int i = 0; i < asistencia.get(indiceProfesor).size(); i++){
-            
-        }
+        exportarReporteAsistencia(indiceProfesor);
+        pausar(escaner);
     }
     
-    
+    static void exportarReporteAsistencia(int indiceProfesor){
+        String fechaHoy = LocalDate.now().toString();
+        String nombreArchivo = "asistencia_"+profesores.get(indiceProfesor)+"_"+fechaHoy+".csv";
+        
+        try{
+            File archivo = new File(nombreArchivo);
+            FileWriter escritor = new FileWriter(archivo);
+            
+            escritor.write("Boleta,Nombre,Apellido Paterno,Apellido Materno,Grupo,Asistencia\n");
+            for(int i=0; i<boletas.get(indiceProfesor).size(); i++){
+                escritor.write(
+                    boletas.get(indiceProfesor).get(i)+","+
+                    nombres.get(indiceProfesor).get(i)+","+
+                    apellidosPaterno.get(indiceProfesor).get(i)+","+
+                    apellidosMaterno.get(indiceProfesor).get(i)+","+
+                    grupos.get(indiceProfesor).get(i)+","+
+                    asistencia.get(indiceProfesor).get(i)+"\n"
+                );
+            }
+            escritor.close();
+            mensajeExito("Reporte exportado exitosamente en: "+ archivo.getAbsolutePath());
+        }catch(IOException e){
+            mensajeError("No se pudo exportar el reporte (verifica que el archivo no este abierto en Excel)");
+        }
+    }
     
 // MENU CREAR PROFESORES
     static void menuCrearProfesor(Scanner escaner){
@@ -521,8 +744,10 @@ public class Sigeas {
             }while(!("a".equals(opcionCrearProfesor) || "b".equals(opcionCrearProfesor) || "c".equals(opcionCrearProfesor) || "d".equals(opcionCrearProfesor)));
             if(opcionCrearProfesor.equals("a") || opcionCrearProfesor.equals("b")){ // Si se desea guardar los datos
                 crearProfesor(profesor, contrasena);
+                mensajeExito("Profesor guardado exitosamente");
             }
         }while(!(opcionCrearProfesor.equals("a") || opcionCrearProfesor.equals("c")));
+        pausar(escaner);
     }
     
     static void menuModificarProfesor(Scanner escaner){
@@ -547,7 +772,7 @@ public class Sigeas {
                         System.out.println("----------------------");
                     }
                     System.out.print("Ingrese el numero del profesor que desea modificar. Ej. 1 > ");
-                    numeroProfesor = validarBoleta(escaner.nextLine()); // Solo la usamos para convertir a entero, -1 si no es numero
+                    numeroProfesor = convertirAEntero(escaner.nextLine()); // Solo la usamos para convertir a entero, -1 si no es numero
                     if(numeroProfesor >= 1 && numeroProfesor <= profesores.size()){
                         indiceProfesor = numeroProfesor - 1;
                         System.out.println("Profesor encontrado:");
@@ -629,8 +854,18 @@ public class Sigeas {
         }catch(NumberFormatException e){
             return -1;
         }
-        
+        if(!boleta.matches("^[1-9]\\d{9}$")) return -1;
         return boletaAlumno;
+    }
+    
+    static int convertirAEntero(String entero){
+        int resultado;
+        try {
+           resultado = Integer.parseInt(entero);
+        }catch(NumberFormatException e){
+            return -1;
+        }
+        return resultado;
     }
     
     // Obtener el indice del profesor segun el inicio de sesion, retorna -1 si no se encuentra un usuario con esas caracteristicas
