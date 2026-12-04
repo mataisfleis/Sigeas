@@ -10,28 +10,35 @@ import java.time.LocalDate;
 public class Sigeas {
 
     // ALUMNOS
+    // Listas de listas paralelas:
+    //   - El primer índice es el del profesor.
+    //   - El segundo índice es el del alumno dentro de ese profesor.
+    // Por ejemplo, boletas.get(0).get(2) y nombres.get(0).get(2) son del mismo alumno.
     static ArrayList<ArrayList<Integer>> boletas = new ArrayList<>();
     static ArrayList<ArrayList<String>> nombres = new ArrayList<>();
     static ArrayList<ArrayList<String>> apellidosPaterno = new ArrayList<>();
     static ArrayList<ArrayList<String>> apellidosMaterno = new ArrayList<>();
     static ArrayList<ArrayList<String>> grupos = new ArrayList<>();
-    static ArrayList<ArrayList<String>> asistencia = new ArrayList<>();
+    static ArrayList<ArrayList<String>> asistencia = new ArrayList<>(); // "", "PRESENTE" o "AUSENTE"
     // PROFESORES
+    // profesores.get(i) y contrasenas.get(i) pertenecen al mismo profesor
     static ArrayList<String> profesores = new ArrayList<>();
     static ArrayList<String> contrasenas = new ArrayList<>();
     // ADMINISTRADOR
-    static final String CONTRASENA_ADMINISTRADOR = "MeiMei2077";
+    static final String CONTRASENA_ADMINISTRADOR = "MeiMei2077"; // Contraseña fija en el código
 
+    // Agrega un alumno a todas las listas del profesor indicado
     static void crearAlumno(int boleta, String nombre, String apellidoPaterno, String apellidoMaterno, String grupo, int indiceProfesor) {
         boletas.get(indiceProfesor).add(boleta);
         nombres.get(indiceProfesor).add(nombre);
         apellidosPaterno.get(indiceProfesor).add(apellidoPaterno);
         apellidosMaterno.get(indiceProfesor).add(apellidoMaterno);
         grupos.get(indiceProfesor).add(grupo);
-        asistencia.get(indiceProfesor).add("");
+        asistencia.get(indiceProfesor).add(""); // Aún no se le ha pasado lista
 
     }
 
+    // Registra un profesor y crea sus listas de alumnos vacías
     static void crearProfesor(String usuario, String contrasena) {
         profesores.add(usuario);
         contrasenas.add(contrasena);
@@ -45,10 +52,11 @@ public class Sigeas {
     }
 
     /**
+     *
      * @param args the command line arguments
      */
     public static void main(String[] args) {
-        Scanner escaner = new Scanner(System.in);
+        Scanner escaner = new Scanner(System.in); // Único Scanner, se comparte con todos los menús
 
         String opcionMenuInicioDeSesion, usuario, contrasena;
 
@@ -60,10 +68,10 @@ public class Sigeas {
                     "c) Salir"
             );
             System.out.print("Elige una opcion > ");
-            opcionMenuInicioDeSesion = escaner.nextLine().toLowerCase();
+            opcionMenuInicioDeSesion = escaner.nextLine().toLowerCase(); // Acepta mayúsculas o minúsculas
 
             switch (opcionMenuInicioDeSesion) {
-                case "a": {
+                case "a": { // Acceso de profesor
                     int indiceProfesor;
 
                     System.out.print("Usuario > ");
@@ -82,7 +90,7 @@ public class Sigeas {
                     break;
                 }
 
-                case "b": {
+                case "b": { // Acceso de administrador
                     System.out.print("Contraseña > ");
                     contrasena = escaner.nextLine();
                     if (contrasena.equals(CONTRASENA_ADMINISTRADOR)) {
@@ -95,7 +103,7 @@ public class Sigeas {
                     break;
                 }
 
-                case "c": {
+                case "c": { // Salir del programa
                     escaner.close();
                     break;
                 }
@@ -105,6 +113,7 @@ public class Sigeas {
         } while (!opcionMenuInicioDeSesion.equals("c"));
     }
 
+    // Menú principal del administrador: gestiona a los profesores
     static void menuAdministrador(Scanner escaner) {
         String opcionMenuAdministrador;
         do {
@@ -148,12 +157,14 @@ public class Sigeas {
     }
 
     // Menus administrador
+
+    // Captura y valida los datos de uno o varios profesores nuevos
     static void menuCrearProfesor(Scanner escaner) {
         String profesor, contrasena, opcionCrearProfesor;
 
         mostrarTitulo("REGISTRAR PROFESORES");
         do {
-            do {
+            do { // Repite hasta tener un usuario válido y no repetido
                 System.out.print("Usuario (Minimo 5 caracteres) > ");
                 profesor = escaner.nextLine();
                 if (!esUsuarioValido(profesor)) {
@@ -162,7 +173,7 @@ public class Sigeas {
                     mensajeError("Ese usuario ya existe");
                 }
             } while (!esUsuarioValido(profesor) || profesores.contains(profesor));
-            do {
+            do { // Repite hasta tener una contraseña válida
                 System.out.print("Contraseña (Minimo 5 caracteres) > ");
                 contrasena = escaner.nextLine();
                 if (!esContrasenaValida(contrasena)) {
@@ -187,10 +198,11 @@ public class Sigeas {
                 crearProfesor(profesor, contrasena);
                 mensajeExito("Profesor guardado exitosamente");
             }
-        } while (!(opcionCrearProfesor.equals("a") || opcionCrearProfesor.equals("c")));
+        } while (!(opcionCrearProfesor.equals("a") || opcionCrearProfesor.equals("c"))); // "b" y "d" repiten la captura
         pausar(escaner);
     }
 
+    // Muestra cada profesor y cuántos alumnos tiene
     static void menuVerProfesores(Scanner escaner) {
         mostrarTitulo("PROFESORES");
         if (profesores.size() <= 0) {
@@ -208,6 +220,7 @@ public class Sigeas {
         pausar(escaner);
     }
 
+    // Permite cambiar el usuario y la contraseña de un profesor
     static void menuModificarProfesor(Scanner escaner) {
         String profesor = "", contrasena = "", opcionModificarProfesor = "";
         int indiceProfesor = -1, numeroProfesor;
@@ -222,7 +235,7 @@ public class Sigeas {
         do {
             if (!opcionModificarProfesor.equals("d")) { // Si eligio reingresar datos, seguimos con el mismo profesor
                 indiceProfesor = -1;
-                do {
+                do { // Selección del profesor por su número en la lista
                     for (int i = 0; i < profesores.size(); i++) {
                         System.out.println("   No. de profesor: #" + (i + 1));
                         System.out.println("   Usuario: " + profesores.get(i));
@@ -232,7 +245,7 @@ public class Sigeas {
                     System.out.print("Ingrese el numero del profesor que desea modificar. Ej. 1 > ");
                     numeroProfesor = convertirAEntero(escaner.nextLine()); // Solo la usamos para convertir a entero, -1 si no es numero
                     if (numeroProfesor >= 1 && numeroProfesor <= profesores.size()) {
-                        indiceProfesor = numeroProfesor - 1;
+                        indiceProfesor = numeroProfesor - 1; // La lista se muestra desde 1, los índices empiezan en 0
                         System.out.println("Profesor encontrado:");
                         System.out.println("Usuario: " + profesores.get(indiceProfesor));
                         System.out.println("Contraseña: " + contrasenas.get(indiceProfesor));
@@ -254,7 +267,7 @@ public class Sigeas {
                     mensajeError("Usuario invalido");
                     esDatoValido = false;
                 } else if (profesores.contains(profesor) && !profesor.equals(profesores.get(indiceProfesor))) {
-                    mensajeError("Ese usuario ya existe");
+                    mensajeError("Ese usuario ya existe"); // Repetido con OTRO profesor
                     esDatoValido = false;
                 }
             } while (!esDatoValido);
@@ -304,6 +317,7 @@ public class Sigeas {
         pausar(escaner);
     }
 
+    // Elimina profesores junto con todos sus alumnos, pidiendo confirmación
     static void menuEliminarProfesor(Scanner escaner) {
         String confirmacion, otroProfesor = "n";
         int numeroProfesor, indiceProfesor;
@@ -316,7 +330,7 @@ public class Sigeas {
                 return;
             }
             indiceProfesor = -1;
-            do {
+            do { // Selección del profesor por su número en la lista
                 System.out.println("======================================================");
                 for (int i = 0; i < profesores.size(); i++) {
                     System.out.println("No. de profesor: #" + (i + 1));
@@ -343,6 +357,7 @@ public class Sigeas {
                 }
             } while (!(confirmacion.equals("s") || confirmacion.equals("n")));
             if (confirmacion.equals("s")) {
+                // Se borra el mismo índice en todas las listas para que sigan alineadas
                 profesores.remove(indiceProfesor);
                 contrasenas.remove(indiceProfesor);
                 boletas.remove(indiceProfesor);
@@ -364,13 +379,14 @@ public class Sigeas {
                         mensajeError("Esta opción no es válida, intente nuevamente");
                     }
                 } while (!(otroProfesor.equals("s") || otroProfesor.equals("n")));
-            } else {
+            } else { // Ya no queda a quién eliminar
                 otroProfesor = "n";
                 pausar(escaner);
             }
         } while (otroProfesor.equals("s"));
     }
 
+    // Menú principal del profesor que inició sesión
     static void menuProfesores(Scanner escaner, int indiceProfesor) {
         String opcionMenuProfesores;
         do {
@@ -418,6 +434,8 @@ public class Sigeas {
     }
 
     // Menus profesores
+
+    // Captura y valida los datos de uno o varios alumnos nuevos
     static void menuCrearAlumno(Scanner escaner, int indiceProfesor) {
         int boletaAlumno;
         String nombreAlumno, apellidoPaternoAlumno, apellidoMaternoAlumno, grupoAlumno, opcionCrearAlumno;
@@ -432,6 +450,7 @@ public class Sigeas {
                     mensajeError("Boleta invalida");
                     esBoletaValida = false;
                 }
+                // La boleta debe ser única entre los alumnos de TODOS los profesores
                 for (int i = 0; i < boletas.size(); i++) {
                     if (boletas.get(i).contains(boletaAlumno)) {
                         mensajeError("Esa boleta ya esta registrada");
@@ -465,7 +484,7 @@ public class Sigeas {
             } while (!esApellidoValido(apellidoMaternoAlumno));
             do {
                 System.out.print("Grupo > ");
-                grupoAlumno = escaner.nextLine().trim().toUpperCase();
+                grupoAlumno = escaner.nextLine().trim().toUpperCase(); // El grupo se guarda en mayúsculas
                 if (!esGrupoValido(grupoAlumno)) {
                     mensajeError("Grupo invalido");
                 }
@@ -493,6 +512,7 @@ public class Sigeas {
         pausar(escaner);
     }
 
+    // Muestra los alumnos del profesor actual
     static void menuVerAlumnos(int indiceProfesor, Scanner escaner) {
         mostrarTitulo("ALUMNOS");
         if (boletas.get(indiceProfesor).size() <= 0) {
@@ -514,6 +534,7 @@ public class Sigeas {
         pausar(escaner);
     }
 
+    // Busca un alumno por boleta y permite cambiar sus datos
     static void menuModificarAlumno(Scanner escaner, int indiceProfesor) {
         String entradaBoleta, nombreAlumno = "", apellidoPaternoAlumno = "", apellidoMaternoAlumno = "", grupoAlumno = "", opcionModificarAlumno = "";
         int boletaAlumno = 0, indiceAlumno = -1;
@@ -526,7 +547,7 @@ public class Sigeas {
         }
 
         do {
-            if (!opcionModificarAlumno.equals("d")) {
+            if (!opcionModificarAlumno.equals("d")) { // Al reingresar datos se conserva el mismo alumno
                 indiceAlumno = -1;
                 do {
                     System.out.print("Boleta del alumno a modificar > ");
@@ -544,6 +565,7 @@ public class Sigeas {
                 System.out.println("\tApellido Materno: " + apellidosMaterno.get(indiceProfesor).get(indiceAlumno));
                 System.out.println("\tGrupo: " + grupos.get(indiceProfesor).get(indiceAlumno));
             }
+            // En cada dato, presionar ENTER conserva el valor actual
             boolean esDatoValido;
             do {
                 esDatoValido = true;
@@ -559,6 +581,7 @@ public class Sigeas {
                         mensajeError("Boleta Inválida");
                         esDatoValido = false;
                     } else {
+                        // Revisa que la boleta nueva no la tenga otro alumno
                         for (int i = 0; i < boletas.size(); i++) {
                             if (boletas.get(i).contains(boletaAlumno) && boletaAlumno != boletas.get(indiceProfesor).get(indiceAlumno)) {
                                 mensajeError("Esa boleta ya está registrada");
@@ -639,7 +662,7 @@ public class Sigeas {
                     mensajeError("Opción inválida. Elige a, b, c o d.");
                 }
             } while (!("a".equals(opcionModificarAlumno) || "b".equals(opcionModificarAlumno) || "c".equals(opcionModificarAlumno) || "d".equals(opcionModificarAlumno)));
-            if (opcionModificarAlumno.equals("a") || opcionModificarAlumno.equals("b")) {
+            if (opcionModificarAlumno.equals("a") || opcionModificarAlumno.equals("b")) { // Aplica los cambios
                 boletas.get(indiceProfesor).set(indiceAlumno, boletaAlumno);
                 nombres.get(indiceProfesor).set(indiceAlumno, nombreAlumno);
                 apellidosPaterno.get(indiceProfesor).set(indiceAlumno, apellidoPaternoAlumno);
@@ -654,6 +677,7 @@ public class Sigeas {
         pausar(escaner);
     }
 
+    // Busca un alumno por boleta y lo elimina previa confirmación
     static void menuEliminarAlumno(Scanner escaner, int indiceProfesor) {
         String confirmacion, otroAlumno;
         int boletaIngresada, indiceAlumno;
@@ -715,6 +739,7 @@ public class Sigeas {
         } while (otroAlumno.equals("s"));
     }
 
+    // Registra la asistencia por boleta; el profesor la cierra con su usuario y contraseña
     static void paseDeLista(Scanner escaner, int indiceProfesor) {
         String confirmacion, usuarioIngresado = "", contrasenaIngresada = "", cerrarPase = "n";
         int boletaIngresada, indiceAlumno, intentos;
@@ -736,6 +761,7 @@ public class Sigeas {
         if (confirmacion.equals("n")) {
             return;
         }
+        // Se borra la asistencia del pase anterior
         for (int i = 0; i < boletas.get(indiceProfesor).size(); i++) {
             asistencia.get(indiceProfesor).set(i, "");
         }
@@ -746,7 +772,7 @@ public class Sigeas {
             do { // Cada alumno coloca su boleta hasta que se escriba 0
                 System.out.print("Coloque su boleta para contar su asistencia > ");
                 String entrada = escaner.nextLine().trim();
-                boletaIngresada = entrada.equals("0") ? 0 : validarBoleta(entrada);
+                boletaIngresada = entrada.equals("0") ? 0 : validarBoleta(entrada); // 0 = terminar captura
                 if (boletaIngresada != 0) {
                     indiceAlumno = boletas.get(indiceProfesor).indexOf(boletaIngresada); // -1 si no existe
                     if (indiceAlumno == -1) {
@@ -760,7 +786,7 @@ public class Sigeas {
 
             // Para cerrar el pase se confirma con el usuario y contraseña del profesor
             System.out.println("Coloque su usuario o presione 0 para cancelar");
-            intentos = 0;
+            intentos = 0; // Cuenta los errores de usuario o de contraseña
             do {
                 usuarioIngresado = escaner.nextLine();
                 if (!usuarioIngresado.equals("0")) {
@@ -771,7 +797,7 @@ public class Sigeas {
                             mensajeError("Demasiados intentos");
                         }
                     } else {
-                        intentos = 0;
+                        intentos = 0; // Usuario correcto: la contraseña tiene sus propios 3 intentos
                         System.out.println("Coloque su contraseña para confirmar la accion");
                         do {
                             contrasenaIngresada = escaner.nextLine();
@@ -797,7 +823,7 @@ public class Sigeas {
             // Si cancelo, se equivoco 3 veces o dijo que no, se vuelve a pasar lista
         } while (!cerrarPase.equals("s"));
 
-        // Todo el que no quedo como presente se marca comoa ausente
+        // Todo el que no quedo como presente se marca como ausente
         for (int i = 0; i < boletas.get(indiceProfesor).size(); i++) {
             if (!asistencia.get(indiceProfesor).get(i).equals("PRESENTE")) {
                 asistencia.get(indiceProfesor).set(i, "AUSENTE");
@@ -818,14 +844,17 @@ public class Sigeas {
         pausar(escaner);
     }
 
+    // Genera un CSV llamado asistencia_<usuario>_<fecha>.csv
+    // Si ya existe uno del mismo día, se sobrescribe
     static void exportarReporteAsistencia(int indiceProfesor) {
-        String fechaHoy = LocalDate.now().toString();
+        String fechaHoy = LocalDate.now().toString(); // Formato AAAA-MM-DD
         String nombreArchivo = "asistencia_" + profesores.get(indiceProfesor) + "_" + fechaHoy + ".csv";
 
         try {
             File archivo = new File(nombreArchivo);
             FileWriter escritor = new FileWriter(archivo);
 
+            // Encabezado y después una fila por alumno
             escritor.write("Boleta,Nombre,Apellido Paterno,Apellido Materno,Grupo,Asistencia\n");
             for (int i = 0; i < boletas.get(indiceProfesor).size(); i++) {
                 escritor.write(
@@ -837,7 +866,7 @@ public class Sigeas {
                         + asistencia.get(indiceProfesor).get(i) + "\n"
                 );
             }
-            escritor.close();
+            escritor.close(); // Cierra el archivo y asegura que se guarde
             mensajeExito("Reporte exportado exitosamente en: " + archivo.getAbsolutePath());
         } catch (IOException e) {
             mensajeError("No se pudo exportar el reporte (verifica que el archivo no este abierto en Excel)");
@@ -848,16 +877,17 @@ public class Sigeas {
     static int validarBoleta(String boleta) {
         int boletaAlumno;
         try {
-            boletaAlumno = Integer.parseInt(boleta);
+            boletaAlumno = Integer.parseInt(boleta); // Falla si no es número o no cabe en un int
         } catch (NumberFormatException e) {
             return -1;
         }
-        if (!boleta.matches("^[1-9]\\d{9}$")) {
+        if (!boleta.matches("^[1-9]\\d{9}$")) { // Exactamente 10 dígitos, sin empezar en 0
             return -1;
         }
         return boletaAlumno;
     }
 
+    // Convierte texto a entero, retorna -1 si no se puede
     static int convertirAEntero(String entero) {
         int resultado;
         try {
@@ -877,39 +907,46 @@ public class Sigeas {
         return indiceProfesor;
     }
 
+    // De 1 a 3 palabras de solo letras (con acentos, ü y ñ), separadas por un espacio
     static boolean esNombreValido(String nombre) {
         String regexNombre = "^[a-zA-ZáéíóúÁÉÍÓÚüÜñÑ]+( [a-zA-ZáéíóúÁÉÍÓÚüÜñÑ]+){0,2}$";
 
         return nombre.matches(regexNombre);
     }
 
+    // Misma regla que los nombres
     static boolean esApellidoValido(String apellido) {
         String regexApellido = "^[a-zA-ZáéíóúÁÉÍÓÚüÜñÑ]+( [a-zA-ZáéíóúÁÉÍÓÚüÜñÑ]+){0,2}$";
 
         return apellido.matches(regexApellido);
     }
 
+    // Semestre (1-6) + "I" + turno (M o V) + número (1-19 o 20). Ej. 3IM12
     static boolean esGrupoValido(String grupo) {
         String regexGrupo = "^[1-6]I[MV](?:[1-9]|1[0-9]|20)$";
         return grupo.matches(regexGrupo);
     }
 
+    // Mínimo 5 caracteres, sin espacios
     static boolean esUsuarioValido(String usuario) {
         String regexUsuario = "^\\S{5,}$";
         return usuario.matches(regexUsuario);
     }
 
+    // Mínimo 5 caracteres, sin espacios
     static boolean esContrasenaValida(String contrasena) {
         String regexContrasena = "^\\S{5,}$";
         return contrasena.matches(regexContrasena);
     }
 
     // FUNCIONES DECORATIVAS
+    // Códigos ANSI para dar color al texto en consola
     static final String RESET = "\u001B[0m";
     static final String ROJO = "\u001B[31m";
     static final String VERDE = "\u001B[32m";
     static final String CIAN = "\u001B[36m";
 
+    // Dibuja un recuadro alrededor del título, ajustado a su longitud
     static void mostrarTitulo(String titulo) {
         String linea = "";
         for (int i = 0; i < titulo.length() + 4; i++) {
@@ -920,19 +957,23 @@ public class Sigeas {
         System.out.println("╚" + linea + "╝" + RESET);
     }
 
+    // Mensaje en rojo
     static void mensajeError(String mensaje) {
         System.out.println(ROJO + "❌️ ERROR: " + mensaje + RESET);
     }
 
+    // Mensaje en verde
     static void mensajeExito(String mensaje) {
         System.out.println(VERDE + "✅️ " + mensaje + RESET);
     }
 
+    // Detiene el programa hasta que el usuario presione ENTER
     static void pausar(Scanner escaner) {
         System.out.println("\nPresiona ENTER para continuar...");
         escaner.nextLine();
     }
 
+    // Imprime el título y cada opción; "String..." permite recibir cualquier cantidad
     static void mostrarMenu(String titulo, String... mensajes) {
         mostrarTitulo(titulo);
         for (int i = 0; i < mensajes.length; i++) {
@@ -940,6 +981,7 @@ public class Sigeas {
         }
     }
 
+    // Limpia la consola con secuencias ANSI (No funciona en netbeans)
     static void limpiar() {
         System.out.print("\033[H\033[2J");
     }
